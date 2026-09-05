@@ -18,10 +18,11 @@
 ## 🛠️ Tech Stack
 
 - **Backend**: Python 3.12, Django 5.2
+- **Database**: Vercel Postgres (Production) / SQLite (Local Dev)
+- **Database Drivers**: `psycopg2-binary`, `psycopg`, `dj-database-url`
 - **Frontend**: HTML5, CSS3, Font Awesome, Responsive Design
 - **Static Assets**: WhiteNoise
 - **Deployment**: Vercel Serverless Functions / CDN
-- **Database**: SQLite (Local Dev) / PostgreSQL (Production ready via `DATABASE_URL`)
 
 ---
 
@@ -29,7 +30,7 @@
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/Rakshak.git
+git clone https://github.com/Vibhas20498/Rakshak.git
 cd Rakshak
 ```
 
@@ -68,24 +69,18 @@ Visit `http://127.0.0.1:8000/` in your browser.
 
 ---
 
-## 📦 How to Push to GitHub
+## 🗄️ Database on Vercel (Vercel Postgres Integration)
 
-1. **Initialize git (if not already initialized)**:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: initial commit for Rakshak Women Safety Platform"
-   ```
+Rakshak is pre-configured to automatically connect to **Vercel Postgres** (powered by Neon) with zero code changes!
 
-2. **Create a new GitHub repository**:
-   - Go to [GitHub](https://github.com/new) and create a new repository named `Rakshak` (leave it empty without initializing README/.gitignore).
-
-3. **Add remote and push**:
-   ```bash
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/Rakshak.git
-   git push -u origin main
-   ```
+### How to Connect Vercel Postgres:
+1. Open your project on the [Vercel Dashboard](https://vercel.com/dashboard).
+2. Navigate to the **Storage** tab.
+3. Click **"Create Database"** and select **"Postgres"**.
+4. Choose a database name (e.g. `rakshak-db`) and select your region.
+5. Click **"Connect to Project"** and select your **Rakshak** project.
+6. Vercel will automatically inject `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, and other database environment variables into your deployment.
+7. During the next deployment, `build_files.sh` will automatically run `python3 manage.py migrate --noinput` to create all database tables in your Postgres database!
 
 ---
 
@@ -94,32 +89,16 @@ Visit `http://127.0.0.1:8000/` in your browser.
 ### Method 1: Deploy via Vercel Web Dashboard (Recommended)
 
 1. Go to [Vercel Dashboard](https://vercel.com/new) and click **"Add New" > "Project"**.
-2. Import your **Rakshak** GitHub repository.
+2. Import your **`Vibhas20498/Rakshak`** GitHub repository.
 3. In the project configuration:
-   - **Framework Preset**: Other (automatically detected from `vercel.json` and `manage.py`)
-   - **Root Directory**: `./` (leave default)
+   - **Framework Preset**: Other (automatically detected)
+   - **Root Directory**: `./`
 4. Add **Environment Variables**:
    - `SECRET_KEY`: *(Generate a secure random string)*
    - `DEBUG`: `False`
    - `ALLOWED_HOSTS`: `.vercel.app,localhost,127.0.0.1`
-   - `DATABASE_URL`: *(Optional: PostgreSQL URL from Supabase, Neon, or Railway if using a database)*
-5. Click **Deploy**.
-
-### Method 2: Deploy via Vercel CLI
-
-```bash
-# Install Vercel CLI globally
-npm i -g vercel
-
-# Login to Vercel
-vercel login
-
-# Deploy to preview
-vercel
-
-# Deploy to production
-vercel --prod
-```
+5. Connect **Storage > Postgres** as described in the Database section above.
+6. Click **Deploy**.
 
 ---
 

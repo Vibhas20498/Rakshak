@@ -80,18 +80,49 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Rakshak.wsgi.application'
 
-# Database
-# Uses SQLite locally by default, or external PostgreSQL if DATABASE_URL is set in environment (e.g. Neon, Supabase)
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+# Database Configuration
+# Automatically supports:
+# 1. Vercel Postgres (POSTGRES_URL / POSTGRES_PRISMA_URL / POSTGRES_URL_NON_POOLING)
+# 2. General PostgreSQL / Supabase / Neon (DATABASE_URL)
+# 3. Individual POSTGRES_* environment variables from Vercel Storage
+# 4. Fallback to local SQLite for offline development
 
-database_url = os.environ.get('DATABASE_URL')
-if database_url:
-    DATABASES['default'] = dj_database_url.parse(database_url, conn_max_age=600)
+db_url = (
+    os.environ.get('POSTGRES_URL_NON_POOLING')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('POSTGRES_PRISMA_URL')
+    or os.environ.get('DATABASE_URL')
+)
+
+if db_url:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            db_url,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+elif os.environ.get('POSTGRES_HOST'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('POSTGRES_DATABASE', 'rakshak'),
+            'USER': os.environ.get('POSTGRES_USER', 'default'),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', ''),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+            'OPTIONS': {
+                'sslmode': 'require',
+            },
+        }
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
