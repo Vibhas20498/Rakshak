@@ -1,0 +1,1 @@
+# Core app for Rakshak - Women's Safety Platform 
